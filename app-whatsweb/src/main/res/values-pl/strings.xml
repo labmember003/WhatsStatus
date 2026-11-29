@@ -127,8 +127,5 @@
     <string name="desc_fourth">Odkryj wciągające statusy WhatsApp, które dodadzą inspiracji Twojemu dniu.</string>
 
     <!-- Group Status (3.2.0) -->
-    <string name="group_status_tip_title">Statusy grup też działają</string>
-    <string name="group_status_tip_body">Otwórz status grupy w %1$s, a potem wróć tutaj, aby go zapisać.</string>
-    <string name="open_whatsapp">Otwórz %1$s</string>
     <string name="no_status_hint">Najpierw obejrzyj status lub status grupy w %1$s. Pojawi się tutaj.</string>
 </resources>

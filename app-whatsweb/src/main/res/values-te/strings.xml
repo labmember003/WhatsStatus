@@ -127,8 +127,5 @@
     <string name="desc_fourth">ఆకర్షణీయమైన WhatsApp స్థితిగతులను కనుగొనండి, మీ రోజుకి స్ఫూర్తిని జోడిస్తుంది.</string>
 
     <!-- Group Status (3.2.0) -->
-    <string name="group_status_tip_title">గ్రూప్ స్టేటస్ కూడా సేవ్ అవుతుంది</string>
-    <string name="group_status_tip_body">%1$sలో ఒక గ్రూప్ స్టేటస్‌ను తెరిచి, సేవ్ చేయడానికి ఇక్కడికి తిరిగి రండి.</string>
-    <string name="open_whatsapp">%1$s తెరవండి</string>
     <string name="no_status_hint">ముందుగా %1$sలో ఒక స్టేటస్ లేదా గ్రూప్ స్టేటస్ చూడండి. అది ఇక్కడ కనిపిస్తుంది.</string>
 </resources>

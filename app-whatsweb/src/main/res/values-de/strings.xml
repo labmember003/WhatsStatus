@@ -210,8 +210,5 @@
     <string name="desc_fourth">Entdecken Sie ansprechende WhatsApp-Statusmeldungen, die Ihrem Tag einen Hauch von Inspiration verleihen.</string>
 
     <!-- Group Status (3.2.0) -->
-    <string name="group_status_tip_title">Gruppenstatus geht auch</string>
-    <string name="group_status_tip_body">Öffne den Status einer Gruppe in %1$s und komm dann hierher zurück, um ihn zu speichern.</string>
-    <string name="open_whatsapp">%1$s öffnen</string>
     <string name="no_status_hint">Sieh dir zuerst einen Status oder Gruppenstatus in %1$s an. Er erscheint dann hier.</string>
 </resources>

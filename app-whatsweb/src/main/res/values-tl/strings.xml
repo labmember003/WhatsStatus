@@ -127,8 +127,5 @@
     <string name="desc_fourth">Tuklasin ang mga nakakaengganyong WhatsApp status, na nagdaragdag ng inspirasyon sa iyong araw.</string>
 
     <!-- Group Status (3.2.0) -->
-    <string name="group_status_tip_title">Gumagana rin ang Group Status</string>
-    <string name="group_status_tip_body">Buksan ang status ng isang group sa %1$s, pagkatapos bumalik dito para i-save ito.</string>
-    <string name="open_whatsapp">Buksan ang %1$s</string>
     <string name="no_status_hint">Manood muna ng status o Group Status sa %1$s. Lalabas ito dito.</string>
 </resources>
