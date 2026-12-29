@@ -28,8 +28,12 @@ import com.geeksoftapps.whatsweb.app.databinding.FragmentStatusSaverBinding
 import com.geeksoftapps.whatsweb.app.ui.status.adapters.StatusViewPagerAdapter
 import com.geeksoftapps.whatsweb.app.utils.WhatsWebPreferences
 import com.geeksoftapps.whatsweb.status.business_scoped_storage_uri
+import com.geeksoftapps.whatsweb.status.findStatusesDirectory
+import com.geeksoftapps.whatsweb.status.findStorageRoot
 import com.geeksoftapps.whatsweb.status.status_scoped_storage_uri
+import com.geeksoftapps.whatsweb.status.whatsapp_business_media_storage_file
 import com.geeksoftapps.whatsweb.status.whatsapp_business_storage_file
+import com.geeksoftapps.whatsweb.status.whatsapp_media_storage_file
 import com.geeksoftapps.whatsweb.status.whatsapp_storage_file
 import com.google.android.gms.ads.AdListener
 import com.geeksoftapps.whatsweb.app.Ads
@@ -237,8 +241,7 @@ class StatusContainerFragment : BasicFragment(), KodeinAware {
                     return
                 }
                 val documentFile = DocumentFile.fromTreeUri(requireContext(), treeUri)
-                    ?.findFile("Media")
-                    ?.findFile(".Statuses")
+                    ?.findStatusesDirectory()
                 if (documentFile == null) {
                     toast(getString(R.string.whatsapp_directory_does_not_contain_statuses))
                     if (isBusiness) acquireBusinessPermissions() else acquirePermissions()
@@ -272,13 +275,13 @@ class StatusContainerFragment : BasicFragment(), KodeinAware {
             ) {
                 registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
                     if (isGranted) {
-                        setUpViewPager(DocumentFile.fromFile(whatsapp_storage_file).uri)
+                        setUpLegacyViewPager()
                     } else {
                         activity?.finish()
                     }
                 }.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
             } else {
-                setUpViewPager(DocumentFile.fromFile(whatsapp_storage_file).uri)
+                setUpLegacyViewPager()
             }
         } else {
             val uriString = WhatsWebPreferences.whatsAppStorageUri
@@ -287,8 +290,14 @@ class StatusContainerFragment : BasicFragment(), KodeinAware {
                     log("uri not stored")
                     openDocumentTree(isBusiness = false)
                 }
-                arePermissionsGranted(uriString) -> {
+                arePermissionsGranted(uriString) && hasStatusesDirectory(uriString) -> {
                     setUpViewPager(Uri.parse(uriString))
+                }
+                arePermissionsGranted(uriString) -> {
+                    // WhatsApp was reinstalled or its data cleared: the saved folder has no .Statuses any more
+                    log("stored uri has no .Statuses")
+                    toast(getString(R.string.whatsapp_directory_does_not_contain_statuses))
+                    openDocumentTree(isBusiness = false)
                 }
                 else -> {
                     log("uri permission not stored")
@@ -296,6 +305,17 @@ class StatusContainerFragment : BasicFragment(), KodeinAware {
                 }
             }
         }
+    }
+
+    /** Android 10 and below: use whichever WhatsApp folder actually has statuses. */
+    private fun setUpLegacyViewPager() {
+        val root = findStorageRoot(listOf(whatsapp_storage_file, whatsapp_media_storage_file))
+        if (root == null) {
+            toast(getString(R.string.whatsapp_not_installed))
+            activity?.finish()
+            return
+        }
+        setUpViewPager(DocumentFile.fromFile(root).uri)
     }
 
     // ─── Permissions — WhatsApp Business ──────────────────────────────────────
@@ -309,8 +329,9 @@ class StatusContainerFragment : BasicFragment(), KodeinAware {
             ) {
                 registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
                     if (isGranted) {
-                        if (whatsapp_business_storage_file.exists()) {
-                            setUpViewPager(DocumentFile.fromFile(whatsapp_business_storage_file).uri, isBusiness = true)
+                        val businessRoot = findStorageRoot(listOf(whatsapp_business_storage_file, whatsapp_business_media_storage_file))
+                        if (businessRoot != null) {
+                            setUpViewPager(DocumentFile.fromFile(businessRoot).uri, isBusiness = true)
                         } else {
                             toast(getString(R.string.wa_business_not_installed))
                             isBusinessSelected = false
@@ -319,8 +340,9 @@ class StatusContainerFragment : BasicFragment(), KodeinAware {
                     }
                 }.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
             } else {
-                if (whatsapp_business_storage_file.exists()) {
-                    setUpViewPager(DocumentFile.fromFile(whatsapp_business_storage_file).uri, isBusiness = true)
+                val businessRoot = findStorageRoot(listOf(whatsapp_business_storage_file, whatsapp_business_media_storage_file))
+                if (businessRoot != null) {
+                    setUpViewPager(DocumentFile.fromFile(businessRoot).uri, isBusiness = true)
                 } else {
                     toast(getString(R.string.wa_business_not_installed))
                     isBusinessSelected = false
@@ -334,8 +356,13 @@ class StatusContainerFragment : BasicFragment(), KodeinAware {
                     log("business uri not stored")
                     openDocumentTree(isBusiness = true)
                 }
-                arePermissionsGranted(uriString) -> {
+                arePermissionsGranted(uriString) && hasStatusesDirectory(uriString) -> {
                     setUpViewPager(Uri.parse(uriString), isBusiness = true)
+                }
+                arePermissionsGranted(uriString) -> {
+                    log("stored business uri has no .Statuses")
+                    toast(getString(R.string.wa_business_directory_invalid))
+                    openDocumentTree(isBusiness = true)
                 }
                 else -> {
                     log("business uri permission not stored")
@@ -399,6 +426,11 @@ class StatusContainerFragment : BasicFragment(), KodeinAware {
             }
         }
         return false
+    }
+
+    private fun hasStatusesDirectory(uriString: String): Boolean {
+        val context = context ?: return false
+        return DocumentFile.fromTreeUri(context, Uri.parse(uriString))?.findStatusesDirectory() != null
     }
 
     interface StatusSaverFragmentActions {
